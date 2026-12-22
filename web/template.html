@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Chef Yield</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f7f6f1;
+      --surface: #fff;
+      --text: #20271f;
+      --muted: #505c4f;
+      --border: #798477;
+      --accent: #24563b;
+      --button-text: #fff;
+      --note: #eaf0e4;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page: #171d18;
+      --surface: #222b24;
+      --text: #f0f4ec;
+      --muted: #becbbd;
+      --border: #81917f;
+      --accent: #b5e2bf;
+      --button-text: #122c1b;
+      --note: #29382b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --page: #171d18;
+        --surface: #222b24;
+        --text: #f0f4ec;
+        --muted: #becbbd;
+        --border: #81917f;
+        --accent: #b5e2bf;
+        --button-text: #122c1b;
+        --note: #29382b;
+      }
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--page); color: var(--text); font: 1rem/1.5 system-ui, sans-serif; }
+    main, footer { width: min(100% - 2rem, 42rem); margin-inline: auto; }
+    main { padding-block: 1.5rem; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.4rem; line-height: 1.3; }
+    h3 { font-size: 1.1rem; }
+    button, input, select, textarea {
+      min-height: 48px; color: inherit; background: var(--surface); font: inherit;
+      border: 1px solid var(--border); border-radius: .5rem; padding: .55rem .75rem;
+    }
+    button { cursor: pointer; font-weight: 650; }
+    .primary, nav button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--button-text); }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .stack { display: grid; gap: .85rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: .75rem; padding: 1rem; }
+    label { display: grid; gap: .25rem; font-weight: 600; }
+    input, select, textarea { width: 100%; }
+    summary { min-height: 48px; padding-block: .65rem; cursor: pointer; }
+    input[inputmode="decimal"], output { font-variant-numeric: tabular-nums; }
+    #query { min-height: 56px; font-size: 1.2rem; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    .result { width: 100%; text-align: start; display: grid; gap: .2rem; }
+    .result span, .muted, footer { color: var(--muted); }
+    .result span { font-weight: 400; }
+    .result strong:last-of-type, output { font-size: 1.25rem; }
+    .percent { font-size: clamp(2.25rem, 12vw, 3.5rem); line-height: 1.05; font-weight: 750; }
+    output { display: block; font-weight: 700; }
+    .note { background: var(--note); border-radius: .5rem; padding: .65rem .75rem; }
+    .pair { display: grid; grid-template-columns: minmax(0, 1fr) 5rem; align-items: end; gap: .5rem; }
+    .result, .card, .note { overflow-wrap: anywhere; }
+    footer { border-top: 1px solid var(--border); padding-block: .75rem 1.5rem; }
+    a { display: inline-flex; align-items: center; min-height: 48px; color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main class="stack">
+    <h1>Chef Yield</h1>
+    <p id="script-warning" class="note" role="status">Search is unavailable in this view. Open Chef Yield in a browser that runs JavaScript. File previews may not run it.</p>
+    <p id="storage-warning" class="note" role="status" hidden>This browser won't keep your numbers. Use Export.</p>
+    <p id="recovery-warning" class="note" role="status" hidden>Some saved data could not be read. Any readable yields are shown in My yields.</p>
+    <nav class="actions" aria-label="Chef Yield">
+      <button id="show-search" aria-pressed="true" type="button">Search</button>
+      <button id="show-mine" aria-pressed="false" type="button">My yields</button>
+      <button id="new-yield" aria-pressed="false" type="button">Add an item</button>
+    </nav>
+
+    <section id="search-panel" class="stack">
+      <label for="query">Search items and preps</label>
+      <input id="query" type="search" placeholder="Try avocado" autocomplete="off">
+      <section id="detail" class="stack card" aria-labelledby="detail-title" hidden>
+        <h2 id="detail-title" tabindex="-1"></h2>
+        <p id="prep"></p>
+        <p id="percent" class="percent"></p>
+        <p id="source" class="muted"></p>
+        <p id="date" class="muted"></p>
+        <p id="usda-warning" class="note" hidden>USDA average. Test your own product.</p>
+        <p id="sample-warning" class="note" hidden>Sample yield. Do not use it for costing or ordering.</p>
+        <div id="calculator" class="stack">
+          <div class="pair">
+            <label>I need (usable)<input id="need" type="text" inputmode="decimal" autocomplete="off"></label>
+            <label>Unit<select id="weight-unit"><option>lb</option><option>oz</option><option>kg</option><option>g</option></select></label>
+          </div>
+          <p>Buy <output id="buy" for="need weight-unit" aria-live="polite"></output></p>
+          <div class="pair">
+            <label>I pay (per lb or kg)<input id="price" type="text" inputmode="decimal" autocomplete="off"></label>
+            <label>Per<select id="price-unit"><option>lb</option><option>kg</option></select></label>
+          </div>
+          <p>Costs me per usable <span id="cost-unit">lb</span> <output id="cost" for="price price-unit" aria-live="polite"></output></p>
+        </div>
+        <button id="save-own" class="primary" type="button">Save my own yield</button>
+      </section>
+      <div id="back-actions" class="actions" hidden><button id="back-results" type="button"></button></div>
+      <p id="search-status" class="muted" role="status"></p>
+      <ul id="results" class="stack"></ul>
+    </section>
+
+    <section id="mine-panel" class="stack" aria-labelledby="mine-title" hidden>
+      <h2 id="mine-title">My yields</h2>
+      <div class="actions">
+        <button id="export" type="button">Export</button>
+        <button id="copy" type="button">Copy</button>
+      </div>
+      <p id="export-status" role="status" hidden></p>
+      <details id="show-text">
+        <summary>Show as text</summary>
+        <textarea id="csv-text" aria-label="Exported yields CSV" rows="5" readonly></textarea>
+      </details>
+      <div class="stack">
+        <label>Choose a yields CSV<input id="csv-file" type="file" accept=".csv,text/csv"></label>
+        <label>Or paste CSV (include the header)<textarea id="csv-paste" rows="4"></textarea></label>
+        <div class="actions"><button id="import-paste" type="button">Import pasted CSV</button></div>
+      </div>
+      <p id="import-status" role="status" hidden></p>
+      <ul id="refused" class="stack"></ul>
+      <ul id="saved" class="stack"></ul>
+    </section>
+
+    <form id="editor" class="stack card" hidden>
+      <h2 id="editor-title" tabindex="-1">Save my own yield</h2>
+      <label>Item<input name="item" required></label>
+      <label>Prep<input name="prep" required></label>
+      <label>Enter yield as
+        <select name="method">
+          <option value="percent">Percent</option>
+          <option value="weights">Before and after weights</option>
+        </select>
+      </label>
+      <label id="percent-field">Yield percent<input name="yield_percent" inputmode="decimal"></label>
+      <div id="weights" class="stack" hidden>
+        <p class="muted">Use the same unit for both weights.</p>
+        <label>Before prep<input name="before" inputmode="decimal"></label>
+        <label>After prep<input name="after" inputmode="decimal"></label>
+        <output id="weighed" aria-live="polite"></output>
+      </div>
+      <label>Source<input name="source" required></label>
+      <label>Test date<input name="date" type="date" required></label>
+      <p id="edit-error" role="alert" hidden></p>
+      <div id="editor-actions" class="actions">
+        <button id="submit-yield" class="primary" type="submit">Save yield</button>
+        <button id="close-editor" type="button">Cancel</button>
+      </div>
+      <div id="replace-question" class="stack note" hidden></div>
+    </form>
+    <p id="save-status" role="status" hidden></p>
+  </main>
+  <footer>
+    <p>USDA yields file date <time datetime="{{USDA_DATE}}">{{USDA_DATE}}</time></p>
+    <a href="https://foodbuyingguide.fns.usda.gov/">Not affiliated with or endorsed by USDA</a>
+  </footer>
+  <script id="usda-data" type="application/json">{{USDA_ROWS}}</script>
+  <script>
+{{APP_JS}}
+  </script>
+  <script>
+    (() => {
+      "use strict";
+      const byId = id => document.getElementById(id);
+      const usda = JSON.parse(byId("usda-data").textContent);
+      const storageKey = "chef-yield.rows";
+      const editor = byId("editor");
+      const fields = editor.elements;
+      const drafts = new Map();
+      let rows = [];
+      let storageReadable = false;
+      let damagedData;
+      let entries;
+      let selected;
+      let editing;
+      let draftKey;
+      let editorOpener;
+      let activePanel = "search";
+      let returnPanel;
+      let dismissQuestion;
+
+      function storageWarning() {
+        byId("storage-warning").hidden = false;
+      }
+
+      try {
+        const value = localStorage.getItem(storageKey);
+        storageReadable = true;
+        if (value !== null) {
+          damagedData = value;
+          try {
+            const stored = JSON.parse(value);
+            if (Array.isArray(stored)) {
+              for (const record of stored) {
+                try {
+                  if (!record || typeof record !== "object" || Array.isArray(record)) continue;
+                  const { row } = validateRow(record);
+                  if (row) rows.push(row);
+                } catch {
+                  // An invalid record must not prevent recovery of the remaining records.
+                }
+              }
+              if (rows.length === stored.length) damagedData = undefined;
+            }
+          } catch {
+            // Keep unreadable storage intact until its original text has been backed up.
+          }
+          byId("recovery-warning").hidden = damagedData === undefined;
+        }
+      } catch {
+        storageWarning();
+      }
+
+      function backupDamagedData() {
+        const prefix = storageKey + ".backup";
+        for (let index = 0; ; index += 1) {
+          const key = index === 0 ? prefix : `${prefix}.${index}`;
+          const previous = localStorage.getItem(key);
+          if (previous === damagedData) return;
+          if (previous === null) {
+            localStorage.setItem(key, damagedData);
+            return;
+          }
+        }
+      }
+
+      function updateRows(next) {
+        dismissQuestion?.(false);
+        rows = next;
+        if (storageReadable) {
+          try {
+            if (damagedData !== undefined) backupDamagedData();
+            localStorage.setItem(storageKey, JSON.stringify(rows));
+            damagedData = undefined;
+          } catch {
+            storageWarning();
+          }
+        }
+        byId("export-status").hidden = true;
+        refresh();
+      }
+
+      function element(tag, value) {
+        const node = document.createElement(tag);
+        if (value !== undefined) node.textContent = value;
+        return node;
+      }
+
+      function button(label, action) {
+        const node = element("button", label);
+        node.type = "button";
+        node.addEventListener("click", action);
+        return node;
+      }
+
+      function showPanel(panel) {
+        dismissQuestion?.(false);
+        if (panel !== "editor") rememberDraft();
+        activePanel = panel;
+        for (const name of ["search", "mine"]) {
+          byId(name + "-panel").hidden = name !== panel;
+          byId("show-" + name).setAttribute("aria-pressed", String(name === panel));
+        }
+        editor.hidden = panel !== "editor";
+        byId("new-yield").setAttribute("aria-pressed", String(panel === "editor"));
+      }
+
+      function ask(box, actions, opener, message, acceptLabel, cancelLabel, accept) {
+        dismissQuestion?.(false);
+        const question = element("p", message);
+        question.tabIndex = -1;
+        const choices = element("div");
+        choices.className = "actions";
+        dismissQuestion = (restoreFocus = true) => {
+          dismissQuestion = undefined;
+          box.hidden = true;
+          box.replaceChildren();
+          actions.hidden = false;
+          if (restoreFocus) opener.focus();
+        };
+        choices.append(button(acceptLabel, () => {
+          dismissQuestion(false);
+          accept();
+        }), button(cancelLabel, () => dismissQuestion()));
+        box.replaceChildren(question, choices);
+        actions.hidden = true;
+        box.hidden = false;
+        question.focus();
+      }
+
+      function calculate() {
+        const row = entries.get(selected);
+        if (!row || row.conflict) return;
+        const need = byId("need").value;
+        const price = byId("price").value;
+        const weightUnit = byId("weight-unit").value;
+        const priceUnit = byId("price-unit").value;
+        const buy = buyAmount(need, row.yield_percent);
+        const cost = usableCost(price, row.yield_percent);
+        byId("buy").textContent = buy ? buy + " " + weightUnit : (need.trim() ? "Enter a weight greater than zero." : "—");
+        byId("cost-unit").textContent = priceUnit;
+        byId("cost").textContent = cost ? "$" + cost : (price.trim() ? "Enter a price of zero or more." : "—");
+      }
+
+      function showDetail() {
+        const row = entries.get(selected);
+        byId("detail").hidden = !row;
+        byId("results").hidden = Boolean(row);
+        byId("search-status").hidden = Boolean(row);
+        const back = byId("back-results");
+        byId("back-actions").hidden = !row;
+        const count = byId("results").children.length;
+        back.textContent = count ? `Back to ${count} ${count === 1 ? "result" : "results"}` : "Back to search";
+        if (!row) return;
+        byId("detail-title").textContent = row.item;
+        byId("prep").textContent = row.prep;
+        byId("percent").textContent = row.conflict ? "Conflicting yields" : displayPercent(row.yield_percent);
+        byId("source").textContent = "Source " + row.source;
+        byId("date").textContent = "Date " + row.date;
+        byId("usda-warning").hidden = !row.isUsda;
+        const sample = !row.isUsda && /^sample/i.test(row.source);
+        byId("sample-warning").hidden = !sample;
+        byId("calculator").hidden = row.conflict || sample;
+        calculate();
+      }
+
+      function showResults() {
+        const query = byId("query").value;
+        const matches = search(entries.values(), query);
+        byId("search-status").textContent = query.trim()
+          ? (matches.length ? `${matches.length} on file` : "No matches yet.")
+          : "";
+        byId("results").replaceChildren(...matches.map(row => {
+          const li = element("li");
+          const result = button("", () => {
+            selected = row.key;
+            showDetail();
+            byId("detail-title").focus();
+          });
+          result.className = "result";
+          const label = row.isUsda ? "USDA" : "Yours";
+          result.append(element("strong", row.item), element("span", row.prep),
+            element("strong", row.conflict ? `Conflicting yields · ${label}` : `${displayPercent(row.yield_percent)} · ${label}`));
+          if (row.isUsda) result.append(element("span", "USDA average. Test your own product."));
+          if (!row.isUsda && /^sample/i.test(row.source)) result.append(element("span", "Sample yield"));
+          li.append(result);
+          return li;
+        }));
+      }
+
+      function showSaved() {
+        const saved = byId("saved");
+        saved.replaceChildren();
+        if (!rows.length) saved.append(element("li", "No saved yields yet."));
+        for (const row of rows) {
+          const li = element("li");
+          li.className = "stack card";
+          const actions = element("div");
+          actions.className = "actions";
+          const question = element("div");
+          question.className = "stack note";
+          question.hidden = true;
+          actions.append(button("Edit", event => openEditor(row, true, event.currentTarget)),
+            button("Delete", event => ask(question, actions, event.currentTarget,
+              "Delete this yield?", "Delete", "Keep", () => {
+                updateRows(rows.filter(candidate => candidate !== row));
+                drafts.delete(row);
+                announceSave("Yield deleted.");
+                byId("show-mine").focus();
+              })));
+          li.append(element("h3", row.item), element("p", row.prep),
+            element("p", `${displayPercent(row.yield_percent)} · ${row.source} · ${row.date}`), question, actions);
+          saved.append(li);
+        }
+      }
+
+      function refresh() {
+        entries = catalog(usda, rows);
+        showResults();
+        showDetail();
+        showSaved();
+        byId("csv-text").value = exportYields(rows);
+      }
+
+      function today() {
+        const now = new Date();
+        const two = value => String(value).padStart(2, "0");
+        return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+      }
+
+      function rememberDraft() {
+        if (!editor.hidden) drafts.set(draftKey, Object.fromEntries(new FormData(editor)));
+      }
+
+      function openEditor(row, isEdit, opener) {
+        rememberDraft();
+        if (activePanel !== "editor") returnPanel = activePanel;
+        editing = isEdit ? row : undefined;
+        editorOpener = opener;
+        draftKey = isEdit ? row : row ? entryKey(row) : null;
+        const defaults = {
+          item: row?.item || "", prep: row?.prep || "", method: "percent",
+          yield_percent: isEdit ? row.yield_percent : "", before: "", after: "",
+          source: isEdit ? row.source : "chef: own test", date: isEdit ? row.date : today()
+        };
+        for (const [name, value] of Object.entries(drafts.get(draftKey) || defaults)) {
+          fields.namedItem(name).value = value;
+        }
+        byId("editor-title").textContent = isEdit ? "Edit yield" : "Save my own yield";
+        byId("edit-error").hidden = true;
+        byId("save-status").hidden = true;
+        showPanel("editor");
+        updateMethod();
+        byId("editor-title").focus();
+      }
+
+      function closeEditor() {
+        editor.hidden = true;
+        drafts.delete(draftKey);
+        editing = undefined;
+        showPanel(returnPanel);
+        (editorOpener?.isConnected ? editorOpener : byId("show-" + returnPanel)).focus();
+      }
+
+      function updateMethod() {
+        const useWeights = fields.method.value === "weights";
+        byId("percent-field").hidden = useWeights;
+        byId("weights").hidden = !useWeights;
+        const percent = useWeights ? weighedPercent(fields.before.value, fields.after.value) : null;
+        byId("weighed").textContent = percent ? displayPercent(percent) : "";
+        return useWeights ? percent : fields.yield_percent.value;
+      }
+
+      function announceSave(message) {
+        const status = byId("save-status");
+        status.textContent = message;
+        status.hidden = false;
+      }
+
+      function finishSave(row, next) {
+        editor.hidden = true;
+        drafts.delete(draftKey);
+        editing = undefined;
+        selected = entryKey(row);
+        showPanel(returnPanel);
+        updateRows(next);
+        announceSave("Yield saved.");
+        if (activePanel === "search") byId("detail-title").focus();
+        else byId("show-mine").focus();
+      }
+
+      document.addEventListener("keydown", event => {
+        if (event.key !== "Escape" || !dismissQuestion) return;
+        event.preventDefault();
+        dismissQuestion();
+      });
+      editor.addEventListener("input", () => {
+        dismissQuestion?.(false);
+        updateMethod();
+      });
+      editor.addEventListener("submit", event => {
+        event.preventDefault();
+        if (!byId("replace-question").hidden) return;
+        const raw = Object.fromEntries(new FormData(editor));
+        raw.yield_percent = updateMethod();
+        const result = validateRow(raw);
+        if (!result.row) {
+          const error = byId("edit-error");
+          error.textContent = raw.yield_percent === null
+            ? "Enter two positive weights. The after weight can’t exceed the before weight."
+            : result.error;
+          error.hidden = false;
+          return;
+        }
+        if (!/^chef(?=[:\s]|$)/i.test(result.row.source) && (!editing || result.row.source !== editing.source)) {
+          result.row.source = "chef: " + result.row.source;
+        }
+        byId("edit-error").hidden = true;
+        const next = saveYield(rows, result.row, editing);
+        if (!next) {
+          ask(byId("replace-question"), byId("editor-actions"), byId("submit-yield"),
+            "Already saved. Replace it?", "Replace", "Go back",
+            () => finishSave(result.row, saveYield(rows, result.row, editing, true)));
+          return;
+        }
+        finishSave(result.row, next);
+      });
+
+      function exportStatus(message) {
+        const status = byId("export-status");
+        status.textContent = message;
+        status.hidden = false;
+      }
+
+      function showExportText(message) {
+        exportStatus(message);
+        byId("show-text").open = true;
+        const box = byId("csv-text");
+        box.focus();
+        box.select();
+      }
+
+      byId("export").addEventListener("click", () => {
+        try {
+          const url = URL.createObjectURL(new Blob([exportYields(rows)], { type: "text/csv;charset=utf-8" }));
+          const link = element("a");
+          link.href = url;
+          link.download = "yields.csv";
+          document.body.append(link);
+          try {
+            link.click();
+          } finally {
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          }
+          exportStatus("If the download didn’t start, use Copy or Show as text.");
+        } catch {
+          showExportText("Could not start the download. Use Copy or select the CSV below.");
+        }
+      });
+
+      byId("copy").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(exportYields(rows));
+          exportStatus("Copied");
+        } catch {
+          showExportText("Could not copy automatically. Select and copy the CSV below.");
+        }
+      });
+
+      function importCsv(text) {
+        const result = importYields(text, rows);
+        if (result.added) updateRows(result.rows);
+        const status = byId("import-status");
+        status.hidden = false;
+        status.textContent = `Imported ${result.added} ${result.added === 1 ? "row" : "rows"}. Refused ${result.refused.length}.`;
+        byId("refused").replaceChildren(...result.refused.map(row => element("li", `Row ${row.number}: ${row.reason}`)));
+      }
+
+      byId("import-paste").addEventListener("click", () => importCsv(byId("csv-paste").value));
+      byId("csv-file").addEventListener("change", async event => {
+        const file = event.currentTarget.files[0];
+        event.currentTarget.value = "";
+        if (!file) return;
+        const status = byId("import-status");
+        status.hidden = false;
+        status.textContent = "Reading CSV…";
+        byId("refused").replaceChildren();
+        try {
+          importCsv(await file.text());
+        } catch {
+          status.textContent = "Could not read the CSV file.";
+        }
+      });
+
+      byId("query").addEventListener("input", () => {
+        selected = undefined;
+        showResults();
+        showDetail();
+      });
+      byId("back-results").addEventListener("click", () => {
+        selected = undefined;
+        showDetail();
+        (byId("results").querySelector("button") || byId("query")).focus();
+      });
+      for (const id of ["need", "price", "weight-unit", "price-unit"]) byId(id).addEventListener("input", calculate);
+      byId("show-search").addEventListener("click", () => showPanel("search"));
+      byId("show-mine").addEventListener("click", () => showPanel("mine"));
+      byId("new-yield").addEventListener("click", event => openEditor(null, false, event.currentTarget));
+      byId("save-own").addEventListener("click", event => openEditor(entries.get(selected), false, event.currentTarget));
+      byId("close-editor").addEventListener("click", closeEditor);
+      refresh();
+      byId("script-warning").hidden = true;
+    })();
+  </script>
+</body>
+</html>
