@@ -38,8 +38,8 @@ Attach [chef-yield-any-chat.md](dist/chef-yield-any-chat.md) and ask your yield 
 
 ## Keep your numbers
 
-On the web page, open **My yields** and choose **Export** to download `yields.csv`. Before replacing a file, copy any rows that exist only in the old file into the new one, below the header.
+Keep your tests in `yields.csv`. Keep the header and add each test below it with the item, prep, yield percentage, source and date. If your AI gives you a CSV row, add it there. For a same-date correction to the same item and prep, replace that row. Before replacing a file, copy any rows that exist only in the old file into the new one, below the header.
 
-- **Installed from a ZIP.** Unzip your download and replace `yields.csv` beside `SKILL.md`. For Claude, zip the `chef-yield` folder itself. For ChatGPT, Gemini or Grok, zip the files inside the extracted folder so `SKILL.md` appears at the top. Upload the new ZIP using your platform's steps above.
-- **Copied the skill folder.** Replace `yields.csv` beside `SKILL.md` in the folder you copied.
+- **Installed from a ZIP.** Unzip your download and update `yields.csv` beside `SKILL.md`. For Claude, zip the `chef-yield` folder itself. For ChatGPT, Gemini or Grok, zip the files inside the extracted folder so `SKILL.md` appears at the top. Upload the new ZIP using your platform's steps above.
+- **Copied the skill folder.** Update `yields.csv` beside `SKILL.md` in the folder you copied.
 - **Using the text file.** Paste the CSV rows below the header in **My own yields**, then replace the file in your Project or attach the updated file to your chat.

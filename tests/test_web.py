@@ -77,6 +77,15 @@ class TestWebBuild(unittest.TestCase):
         self.assertEqual((ROOT / "docs" / "index.html").read_bytes(),
                          (ROOT / "web" / "chef-yield.html").read_bytes())
 
+    def test_page_controls_are_only_for_lookup_and_calculation(self):
+        controls = [(tag, attrs.get("id")) for tag, attrs in self.page.elements
+                    if tag in {"input", "select", "button", "nav", "form", "textarea"}]
+        self.assertEqual(controls, [
+            ("input", "query"), ("input", "need"), ("select", "weight-unit"),
+            ("input", "price"), ("select", "price-unit"), ("button", "back-results"),
+        ])
+        self.assertNotRegex(self.html, r"(?i)\b(?:localStorage|sessionStorage|indexedDB|cookieStore)\b")
+
     def test_page_script_does_not_put_input_into_html(self):
         template = (ROOT / "web" / "template.html").read_text(encoding="utf-8")
         self.assertNotRegex(template, r"\b(?:innerHTML|outerHTML|insertAdjacentHTML|srcdoc)\b|\bdocument\.write\s*\(")

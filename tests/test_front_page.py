@@ -40,6 +40,22 @@ class FrontPageTests(unittest.TestCase):
                         destination = (path.parent / unquote(target.path)).resolve() if target.path else path
                         self.assertTrue(destination.is_relative_to(ROOT) and destination.exists())
 
+    def test_markdown_has_no_web_yield_management_instructions(self):
+        for directory, folders, names in os.walk(ROOT):
+            folders[:] = [name for name in folders if not name.startswith(".")]
+            for name in names:
+                if not name.endswith(".md"):
+                    continue
+                path = Path(directory) / name
+                with self.subTest(file=path.relative_to(ROOT)):
+                    guide = path.read_text(encoding="utf-8")
+                    self.assertNotRegex(guide, r"(?i)\*\*(?:My yields|Save my own yield|Add an item)\*\*")
+                    self.assertNotRegex(
+                        guide,
+                        r"(?i)\b(?:save|export|import)\b[^.\n]*\b(?:on|from|into) the "
+                        r"(?:Chef Yield )?(?:web page|web calculator)\b",
+                    )
+
     def test_readme_and_svg_numbers(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         with (ROOT / "chef-yield/usda_yields.csv").open(newline="", encoding="utf-8") as file:

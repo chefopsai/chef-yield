@@ -29,7 +29,7 @@ These answers cite the [USDA Food Buying Guide](https://foodbuyingguide.fns.usda
 
 ## Keep your numbers
 
-On the Chef Yield web page, open **My yields** and choose **Export** to download `yields.csv`. Keep your own copy. If your AI gives you a CSV row, paste it under the header in that file. For a same-date correction, replace the old row.
+Keep your own copy of `yields.csv` beside `SKILL.md`. If your AI gives you a CSV row, paste it under the header in that file. For a same-date correction to the same item and prep, replace the old row.
 
 Before replacing a file, copy any rows that exist only in the old file into the new one, below the header.
 

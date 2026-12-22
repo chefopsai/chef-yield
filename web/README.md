@@ -13,4 +13,4 @@ For the offline steps below, save [chef-yield.html](chef-yield.html) to your com
 
 Search for the food and choose the exact prep. At 67% yield, 10 lb usable means **Buy 14.93 lb**, and $4.00 per purchased pound means **$5.97 per usable lb**.
 
-To keep a tested number, choose **Save my own yield** or **Add an item**. In **My yields**, tap **Export** to download `yields.csv`, tap **Copy**, or open **Show as text** and select the CSV. To move yields to another device, choose the CSV file or paste its contents, including the header. You can also use the CSV with the [Claude skill](../chef-yield/README.md).
+The calculator looks up USDA yields. Keep your kitchen tests in the AI version’s `yields.csv`. See the [steps for keeping your numbers](../packages/README.md#keep-your-numbers).

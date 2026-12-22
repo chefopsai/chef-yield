@@ -6,12 +6,12 @@ Find out how much to buy and what a usable pound costs.
 
 **Open the calculator: [https://chefopsai.github.io/chef-yield/](<https://chefopsai.github.io/chef-yield/>)**
 
-Free. No sign-in, no app. Your own yields stay on your device.
+The web calculator looks up USDA yields. Free. No sign-in, no app. Nothing you type leaves your device.
 
 ## What you get
 
 - 625 yields from the USDA Food Buying Guide.
-- Your own tests take priority for the same food and prep.
+- In the AI versions, add your own tests by editing `yields.csv` or asking the AI. Your tests take priority for the same food and prep.
 - If a yield is missing, it says “not on file.”
 - Use it in your browser or with your AI.
 
@@ -44,6 +44,8 @@ These answers use USDA Food Buying Guide averages.
 Weigh the food as purchased. Trim it, then weigh what’s usable in the same unit. Divide the usable weight by the purchased weight and turn that into a percentage.
 
 Sample test. Start with 5 lb and finish with 4 lb usable. **4 ÷ 5 = 80%.**
+
+Put your tested percentage in the AI version you use. Edit `yields.csv` or ask the AI to record the test. See the [steps for keeping your numbers](packages/README.md#keep-your-numbers).
 
 ## Good to know
 
