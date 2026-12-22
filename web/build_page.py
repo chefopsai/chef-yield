@@ -26,6 +26,8 @@ def build():
     replacements = {
         "USDA_ROWS": data,
         "USDA_DATE": file_date,
+        "USDA_COUNT": str(len(rows)),
+        "FONTS": (WEB / "fonts.css").read_text(encoding="utf-8").rstrip(),
         "APP_JS": (WEB / "app.js").read_text(encoding="utf-8").rstrip(),
     }
     template = (WEB / "template.html").read_text(encoding="utf-8")

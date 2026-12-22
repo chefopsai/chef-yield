@@ -1,6 +1,7 @@
 import csv
 from html.parser import HTMLParser
 import json
+import re
 from pathlib import Path
 import runpy
 import unittest
@@ -44,6 +45,8 @@ class TestWebBuild(unittest.TestCase):
 
     def test_built_page_has_no_external_request_dependencies(self):
         allowed_links = [
+            "https://chefopsai.com/",
+            "https://chefopsai.com/",
             "https://github.com/chefopsai/chef-yield",
             "https://foodbuyingguide.fns.usda.gov/",
         ]
@@ -56,7 +59,7 @@ class TestWebBuild(unittest.TestCase):
             if tag == "link":
                 self.assertEqual(set(attrs), {"rel", "href"})
                 self.assertEqual(attrs["rel"], "icon")
-                self.assertRegex(attrs["href"], r"^data:image/gif;base64,[A-Za-z0-9+/=]+$")
+                self.assertRegex(attrs["href"], r"^data:image/svg\+xml,")
                 icons.append(attrs["href"])
                 continue
             if "href" in attrs:
@@ -64,12 +67,15 @@ class TestWebBuild(unittest.TestCase):
                 links.append(attrs["href"])
         self.assertEqual(len(icons), 1)
         self.assertEqual(links, allowed_links)
-        self.assertNotRegex(self.html, r"(?i)(?:@import\b|\burl\s*\(|\bfetch\s*\(|\bXMLHttpRequest\b)")
+        outside_fonts = re.sub(r"\burl\(data:font/woff2;base64,[A-Za-z0-9+/=]+\)", "", self.html)
+        self.assertEqual(self.html.count("url(data:font/woff2;base64,"), 2)
+        self.assertNotRegex(outside_fonts, r"(?i)(?:@import\b|\burl\s*\(|\bfetch\s*\(|\bXMLHttpRequest\b)")
         policies = [attrs["content"] for tag, attrs in self.page.elements if tag == "meta"
                     and attrs.get("http-equiv") == "Content-Security-Policy"]
         self.assertEqual(len(policies), 1)
         self.assertIn("default-src 'none'", policies[0].split("; "))
         self.assertIn("img-src data:", policies[0].split("; "))
+        self.assertIn("font-src data:", policies[0].split("; "))
         self.assertIn("form-action 'none'", policies[0].split("; "))
 
     def test_pages_files_match_offline_calculator(self):

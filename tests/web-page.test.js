@@ -18,6 +18,7 @@ class Element {
     this.hidden = false;
     this.value = "";
     this.text = "";
+    this.style = {};
   }
 
   get textContent() {
@@ -164,14 +165,38 @@ test("typing a partial tomato search shows one diced result for both spacing var
   assert.equal(byId("percent").textContent, "100%");
 });
 
-test("the root theme can override the phone preference in either direction", () => {
+test("a tapped starter food searches for it, and starters hide while searching", () => {
+  const { byId } = openPage();
+  const starters = byId("starters");
+  assert.equal(starters.hidden, false);
+  assert.ok(starters.children.length >= 4);
+  for (const starter of starters.children) {
+    starter.click();
+    assert.equal(byId("query").value, starter.textContent);
+    assert.ok(byId("results").children.length > 0, `${starter.textContent} finds nothing`);
+    assert.equal(starters.hidden, true);
+    assert.equal(byId("detail").hidden, true);
+  }
+  byId("query").value = "";
+  byId("query").dispatch("input");
+  assert.equal(starters.hidden, false);
+});
+
+test("the bar shows the same yield as the number", () => {
+  const { byId } = openPage();
+  byId("query").value = "avocado";
+  byId("query").dispatch("input");
+  byId("results").children[0].children[0].click();
+  assert.equal(byId("bar").style.width, byId("percent").textContent);
+});
+
+test("text colors stay readable on the page background", () => {
   const css = markup.match(/<style>([\s\S]*?)<\/style>/)[1];
-  const light = css.match(/:root\s*\{([^}]+)\}/)[1];
-  const dark = css.match(/:root\[data-theme="dark"\]\s*\{([^}]+)\}/)[1];
-  const automaticDark = css.match(/@media \(prefers-color-scheme: dark\)\s*\{\s*:root:not\(\[data-theme="light"\]\)\s*\{([^}]+)\}/)[1];
-  assert.match(light, /color-scheme: light;/);
-  assert.match(dark, /color-scheme: dark;/);
-  assert.match(light, /--page:/);
-  assert.notEqual(light.trim(), dark.trim());
-  assert.equal(automaticDark.replace(/\s+/g, " ").trim(), dark.replace(/\s+/g, " ").trim());
+  const color = name => css.match(new RegExp(`--${name}: (#[0-9a-f]{6});`))[1];
+  const light = hex => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255)
+    .map(part => part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4)
+    .reduce((sum, part, index) => sum + part * [0.2126, 0.7152, 0.0722][index], 0);
+  for (const name of ["text", "muted", "lilac", "teal"]) {
+    assert.ok((light(color(name)) + 0.05) / (light(color("page")) + 0.05) >= 4.5, name);
+  }
 });

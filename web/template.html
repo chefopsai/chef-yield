@@ -1,112 +1,128 @@
 <!doctype html>
+<!-- Chef Yield, MIT License. Fonts: Space Grotesk and Inter, SIL OFL 1.1. Chef hat: Lucide, ISC License. Full notices: https://github.com/chefopsai/chef-yield/blob/main/web/NOTICES.md -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-  <link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
-  <title>Chef Yield</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-5 -5 34 34' fill='none' stroke='%23818cf8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='-5' y='-5' width='34' height='34' rx='8' fill='%2312121e' stroke='none'/%3E%3Cpath d='M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1ZM6 17h12'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#09090f">
+  <title>Chef Yield by ChefOps AI</title>
   <style>
+{{FONTS}}
+    /* ChefOps AI look: the colors, glass cards and type of chefopsai.com. One dark look on purpose. */
     :root {
-      color-scheme: light;
-      --page: #f7f6f1;
-      --surface: #fff;
-      --text: #20271f;
-      --muted: #505c4f;
-      --border: #798477;
-      --accent: #24563b;
-      --note: #eaf0e4;
-    }
-    :root[data-theme="dark"] {
       color-scheme: dark;
-      --page: #171d18;
-      --surface: #222b24;
-      --text: #f0f4ec;
-      --muted: #becbbd;
-      --border: #81917f;
-      --accent: #b5e2bf;
-      --note: #29382b;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        color-scheme: dark;
-        --page: #171d18;
-        --surface: #222b24;
-        --text: #f0f4ec;
-        --muted: #becbbd;
-        --border: #81917f;
-        --accent: #b5e2bf;
-          --note: #29382b;
-      }
+      --page: #09090f; --field: #0e0e1a; --text: #f8fafc; --muted: #a1a1c2; --line: #ffffff1a; --edge: #5b5b86;
+      --indigo: #6366f1; --lilac: #a5b4fc; --teal: #2dd4bf;
+      --display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
-    body { margin: 0; background: var(--page); color: var(--text); font: 1rem/1.5 system-ui, sans-serif; }
-    main, footer { width: min(100% - 2rem, 42rem); margin-inline: auto; }
-    main { padding-block: 1.5rem; }
-    h1, h2, p { margin: 0; }
-    h1 { font-size: 2rem; }
-    h2 { font-size: 1.4rem; line-height: 1.3; }
-    button, input, select {
-      min-height: 48px; color: inherit; background: var(--surface); font: inherit;
-      border: 1px solid var(--border); border-radius: .5rem; padding: .55rem .75rem;
+    body {
+      margin: 0; min-height: 100vh; color: var(--text); font: 1rem/1.5 Inter, ui-sans-serif, system-ui, sans-serif;
+      background: radial-gradient(1200px 700px at 50% -10%, #6366f12e, transparent 65%), radial-gradient(900px 600px at 100% 10%, #14b8a614, transparent 60%), var(--page);
     }
-    button { cursor: pointer; font-weight: 650; }
-    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    header, main, footer { width: min(100% - 2rem, 42rem); margin-inline: auto; }
+    header { padding-top: 1.25rem; }
+    main { padding-block: 1.75rem; }
+    h1, h2, p { margin: 0; }
+    h1 { font: 700 clamp(1.9rem, 8.4vw, 2.75rem)/1.08 var(--display); letter-spacing: -.02em; text-wrap: balance; }
+    h2 { font: 700 1.4rem/1.25 var(--display); }
+    .brand { display: inline-flex; align-items: center; gap: .75rem; min-height: 48px; color: inherit; text-decoration: none; }
+    .brand svg { width: 2.9rem; height: 2.9rem; padding: .65rem; color: #818cf8; background: #6366f11f; border: 1px solid #6366f14d; border-radius: .85rem; }
+    .brand strong { display: block; font: 700 1.15rem/1.2 var(--display); }
+    .brand strong span { color: #818cf8; }
+    .brand small { display: block; color: var(--muted); font-size: .8rem; }
+    button, input, select { min-height: 48px; color: inherit; background: var(--field); font: inherit; border: 1px solid var(--edge); border-radius: .75rem; padding: .55rem .85rem; }
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { border-color: var(--lilac); }
+    :focus-visible { outline: 3px solid var(--lilac); outline-offset: 3px; }
     .stack { display: grid; gap: .85rem; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: .75rem; padding: 1rem; }
-    label { display: grid; gap: .25rem; font-weight: 600; }
-    input, select { width: 100%; }
-    input[inputmode="decimal"], output { font-variant-numeric: tabular-nums; }
-    #query { min-height: 56px; font-size: 1.2rem; }
+    .card, .result {
+      background: linear-gradient(160deg, #1e1b4b8c, #111120a6 60%, #0a0a14b3); border: 1px solid var(--line); border-radius: 1rem;
+      box-shadow: inset 0 1px #ffffff0f, 0 20px 40px -20px #4f46e559;
+    }
+    .card { padding: 1.15rem; }
+    label { display: grid; gap: .3rem; font-weight: 600; font-size: .95rem; }
+    input, select { width: 100%; font-size: 1.05rem; }
+    ::placeholder { color: #8b8bad; opacity: 1; }
+    #query { min-height: 60px; font-size: 1.2rem; }
     ul { list-style: none; padding: 0; margin: 0; }
-    .result { width: 100%; text-align: start; display: grid; gap: .2rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .chips button { border-radius: 99px; padding-inline: 1rem; background: #6366f11f; border-color: #6366f166; }
+    .result { width: 100%; padding: .9rem 1rem; text-align: start; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .15rem 1rem; align-items: center; }
+    .result strong { font-weight: 600; }
+    .result span { grid-column: 1; font-weight: 400; font-size: .92rem; }
+    .result .number { grid-column: 2; grid-row: 1 / span 2; display: grid; justify-items: end; font: 700 1.6rem/1 var(--display); }
+    .result .number small { margin-top: .3rem; font: 600 .78rem/1 Inter, system-ui, sans-serif; color: var(--teal); }
     .result span, .muted, footer { color: var(--muted); }
-    .result span { font-weight: 400; }
-    .result strong:last-of-type, output { font-size: 1.25rem; }
-    .percent { font-size: clamp(2.25rem, 12vw, 3.5rem); line-height: 1.05; font-weight: 750; }
-    output { display: block; font-weight: 700; }
-    .note { background: var(--note); border-radius: .5rem; padding: .65rem .75rem; }
-    .pair { display: grid; grid-template-columns: minmax(0, 1fr) 5rem; align-items: end; gap: .5rem; }
+    .percent { font: 700 clamp(3.5rem, 19vw, 5.25rem)/1 var(--display); letter-spacing: -.03em; }
+    .bar { height: .55rem; border-radius: 99px; background: #ffffff1a; overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--indigo), var(--teal)); }
+    .source { display: flex; flex-wrap: wrap; gap: 0 .6rem; font-size: .9rem; }
+    .note { background: #14b8a61a; border: 1px solid #14b8a64d; border-radius: .75rem; padding: .65rem .85rem; }
+    .pair { display: grid; grid-template-columns: minmax(0, 1fr) 5.25rem; align-items: end; gap: .5rem; }
+    .answer { border-top: 1px solid var(--line); padding-top: .75rem; color: var(--muted); }
+    output { display: block; color: var(--teal); font: 700 2rem/1.15 var(--display); font-variant-numeric: tabular-nums; }
     .result, .card, .note { overflow-wrap: anywhere; }
-    footer { border-top: 1px solid var(--border); padding-block: .75rem 1.5rem; }
-    a { display: inline-flex; align-items: center; min-height: 48px; color: var(--accent); }
+    footer { padding-block: .5rem 2rem; font-size: .9rem; }
+    footer .card { color: var(--text); }
+    footer .links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+    a { display: inline-flex; align-items: center; min-height: 48px; color: var(--lilac); }
+    .go { justify-self: start; padding: .55rem 1.2rem; border-radius: 99px; background: #4f46e5; color: #fff; font-weight: 600; text-decoration: none; }
+    .go:hover { background: var(--indigo); }
   </style>
 </head>
 <body>
+  <header>
+    <a class="brand" href="https://chefopsai.com/">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/></svg>
+      <span><strong>Chef <span>Yield</span></strong><small>by ChefOps AI</small></span>
+    </a>
+  </header>
   <main class="stack">
-    <h1>Chef Yield</h1>
+    <h1>What does a usable pound really cost?</h1>
+    <p class="muted">{{USDA_COUNT}} USDA yields. Pick the food and the prep.</p>
     <p id="script-warning" class="note" role="status">Search is unavailable in this view. Open Chef Yield in a browser that runs JavaScript. File previews may not run it.</p>
     <label for="query">Search items and preps</label>
     <input id="query" type="search" placeholder="Try avocado" autocomplete="off">
+    <div id="starters" class="chips" role="group" aria-label="Common items"></div>
     <section id="detail" class="stack card" aria-labelledby="detail-title" hidden>
       <h2 id="detail-title" tabindex="-1"></h2>
       <p id="prep"></p>
       <p id="percent" class="percent"></p>
-      <p id="source" class="muted"></p>
-      <p id="date" class="muted"></p>
+      <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+      <div class="source"><p id="source" class="muted"></p><p id="date" class="muted"></p></div>
       <p class="note">USDA average. Test your own product.</p>
       <div id="calculator" class="stack">
         <div class="pair">
           <label>I need (usable)<input id="need" type="text" inputmode="decimal" autocomplete="off"></label>
           <label>Unit<select id="weight-unit"><option>lb</option><option>oz</option><option>kg</option><option>g</option></select></label>
         </div>
-        <p>Buy <output id="buy" for="need weight-unit" aria-live="polite"></output></p>
+        <p class="answer">Buy <output id="buy" for="need weight-unit" aria-live="polite"></output></p>
         <div class="pair">
           <label>I pay (per lb or kg)<input id="price" type="text" inputmode="decimal" autocomplete="off"></label>
           <label>Per<select id="price-unit"><option>lb</option><option>kg</option></select></label>
         </div>
-        <p>Costs me per usable <span id="cost-unit">lb</span> <output id="cost" for="price price-unit" aria-live="polite"></output></p>
+        <p class="answer">Costs me per usable <span id="cost-unit">lb</span> <output id="cost" for="price price-unit" aria-live="polite"></output></p>
       </div>
     </section>
     <div id="back-actions" hidden><button id="back-results" type="button"></button></div>
     <p id="search-status" class="muted" role="status"></p>
     <ul id="results" class="stack"></ul>
   </main>
-  <footer>
+  <footer class="stack">
+    <div class="card stack">
+      <h2>Made by ChefOps AI</h2>
+      <p class="muted">Kitchen software built by a chef: recipe costing, vendor prices, line checks and prep.</p>
+      <a class="go" href="https://chefopsai.com/">See ChefOps AI</a>
+    </div>
+    <div class="links">
+      <a href="https://github.com/chefopsai/chef-yield">Free on GitHub</a>
+      <a href="https://foodbuyingguide.fns.usda.gov/">Not affiliated with or endorsed by USDA</a>
+    </div>
     <p>USDA yields file date <time datetime="{{USDA_DATE}}">{{USDA_DATE}}</time></p>
-    <a href="https://github.com/chefopsai/chef-yield">Free on GitHub</a> ·
-    <a href="https://foodbuyingguide.fns.usda.gov/">Not affiliated with or endorsed by USDA</a>
   </footer>
   <script id="usda-data" type="application/json">{{USDA_ROWS}}</script>
   <script>
@@ -160,6 +176,7 @@
         byId("detail-title").textContent = row.item;
         byId("prep").textContent = row.prep;
         byId("percent").textContent = row.conflict ? "Conflicting yields" : displayPercent(row.yield_percent);
+        byId("bar").style.width = row.conflict ? "0" : `${Number(row.yield_percent)}%`;
         byId("source").textContent = "Source " + row.source;
         byId("date").textContent = "Date " + row.date;
         byId("calculator").hidden = row.conflict;
@@ -169,6 +186,7 @@
       function showResults() {
         const query = byId("query").value;
         const matches = search(entries.values(), query);
+        byId("starters").hidden = Boolean(query.trim());
         byId("search-status").textContent = query.trim()
           ? (matches.length ? `${matches.length} on file` : "Not on file.")
           : "";
@@ -180,19 +198,28 @@
             byId("detail-title").focus();
           });
           result.className = "result";
-          result.append(element("strong", row.item), element("span", row.prep),
-            element("strong", row.conflict ? "Conflicting yields · USDA" : `${displayPercent(row.yield_percent)} · USDA`));
-          result.append(element("span", "USDA average. Test your own product."));
+          const number = element("strong", row.conflict ? "—" : displayPercent(row.yield_percent));
+          number.className = "number";
+          number.append(element("small", row.conflict ? "Conflicting USDA yields" : "USDA average"));
+          result.append(element("strong", row.item), element("span", row.prep), number);
           li.append(result);
           return li;
         }));
       }
 
-      byId("query").addEventListener("input", () => {
+      function find() {
         selected = undefined;
         showResults();
         showDetail();
-      });
+      }
+      byId("query").addEventListener("input", find);
+      for (const name of ["Avocados", "Broccoli", "Onions", "Strawberries", "Chicken", "Beef brisket"]) {
+        byId("starters").append(button(name, () => {
+          byId("query").value = name;
+          find();
+          byId("query").focus();
+        }));
+      }
       byId("back-results").addEventListener("click", () => {
         selected = undefined;
         showDetail();
