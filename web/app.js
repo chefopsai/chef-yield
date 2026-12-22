@@ -43,11 +43,22 @@ function catalog(usda, own) {
 function search(entries, query) {
   const required = Array.from(words(query), word => ({ word, forms: wordForms(word) }));
   if (!required.length) return [];
-  return Array.from(entries).filter(row => {
+  const shown = new Map();
+  for (const row of entries) {
     const available = Array.from(words(`${row.item} ${row.prep} ${row.group || ""}`));
-    return required.every(({ word, forms }) => available.some(candidate =>
+    const matches = required.every(({ word, forms }) => available.some(candidate =>
       candidate.startsWith(word) || forms.includes(candidate)));
-  });
+    if (!matches) continue;
+    const percent = percentText(row.yield_percent);
+    if (row.conflict || percent === null) {
+      shown.set(row, row);
+      continue;
+    }
+    const key = JSON.stringify([row.item.replace(/\s+/g, ""), row.prep.replace(/\s+/g, ""), percent]);
+    const previous = shown.get(key);
+    if (!previous || (previous.isUsda && !row.isUsda)) shown.set(key, row);
+  }
+  return Array.from(shown.values());
 }
 
 function decimal(value) {

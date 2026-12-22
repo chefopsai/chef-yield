@@ -39,6 +39,18 @@ test("search handles case, order and plurals without using a typo as a match", (
   assert.deepEqual(search(entries.values(), " "), []);
 });
 
+test("spacing variants with different yields stay visible", () => {
+  const diced = usda.filter(row =>
+    row.item === "Tomatoes, fresh" && row.prep.startsWith("Diced, Ready-to-use to ready-to-serve"));
+  assert.equal(diced.length, 2);
+  const different = [{ ...diced[0], yield_percent: "99" }, diced[1]];
+  assert.equal(search(catalog(different, []).values(), "dic tomat").length, 2);
+  const own = { ...diced[1], source: "chef: Kitchen test" };
+  const matches = search(catalog(diced, [own]).values(), "dic tomat");
+  assert.equal(matches.length, 1);
+  assert.equal(matches[0].source, own.source);
+});
+
 test("a chef's exact item and prep win and a same-day correction stays usable", () => {
   const row = {
     item: "  AVOCADOS,   FRESH ", prep: avocado.prep, yield_percent: "75",

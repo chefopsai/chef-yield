@@ -77,13 +77,37 @@ class USDAIntegrationTests(unittest.TestCase):
         )
         self.assertEqual([row["yield_percent"] for row in rows], ["100"])
 
+    def test_find_groups_diced_tomato_spacing_variants_only_at_equal_yields(self):
+        query = ("find", "fresh diced ready-to-use tomatoes")
+        self.assertEqual(self.run_tool(*query).count("| 100% |"), 1)
+
+        original = self.usda_file.read_text(encoding="utf-8")
+        self.usda_file.write_text(original.replace(
+            "or - cook tomatoes\",100,", "or - cook tomatoes\",99,"
+        ), encoding="utf-8")
+        results = self.run_tool(*query)
+        self.assertEqual(results.count("| 100% |"), 1)
+        self.assertEqual(results.count("| 99% |"), 1)
+
+        self.usda_file.write_text(original, encoding="utf-8")
+        self.run_tool("add", "--item", "Tomatoes, fresh", "--prep",
+                      "Diced, Ready-to-use to ready-to-serve or -cook tomatoes",
+                      "--yield", "100", "--source", "Kitchen test")
+        results = self.run_tool(*query)
+        self.assertEqual(results.count("| 100% |"), 1)
+        self.assertIn("Source: chef: Kitchen test", results)
+
     def test_search_limits_and_suggestions(self):
         capped = self.run_tool("find", "vEGeTables")
         rows = update_usda.load(self.usda_file)
-        count = sum(row["group"] == "Vegetables" or "vegetables" in row["prep"].lower()
-                    or "vegetables" in row["item"].lower() for row in rows)
+        displayed = {
+            ("".join(row["item"].split()), "".join(row["prep"].split()), row["yield_percent"])
+            for row in rows
+            if row["group"] == "Vegetables" or "vegetables" in row["prep"].lower()
+            or "vegetables" in row["item"].lower()
+        }
         self.assertEqual(capped.count("\nu-") + capped.startswith("u-"), 25)
-        self.assertIn(f"{count - 25} more, add a word to narrow it", capped)
+        self.assertIn(f"{len(displayed) - 25} more, add a word to narrow it", capped)
         self.assertEqual(self.run_tool("find", "raw GREEN onion"),
                          self.run_tool("find", "onion GREEN raw"))
         self.assertEqual(self.run_tool("find", "zzzzzz"), "not on file\n")

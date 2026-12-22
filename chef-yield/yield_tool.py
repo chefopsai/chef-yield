@@ -193,10 +193,25 @@ def search(entries, query):
     if not required:
         return []
     matches = []
+    shown = {}
     for entry in entries:
         available = words(f"{entry.item} {entry.prep} {entry.group}")
-        if all(forms & available for forms in required):
+        if not all(forms & available for forms in required):
+            continue
+        try:
+            percent = entry.filed_yield().percent
+        except YieldError:
+            # Keep invalid rows visible to the usual result error handling.
             matches.append(entry)
+            continue
+        display_key = ("".join(entry.item.split()), "".join(entry.prep.split()), percent)
+        if display_key not in shown:
+            shown[display_key] = len(matches)
+            matches.append(entry)
+        elif not entry.is_usda:
+            index = shown[display_key]
+            if matches[index].is_usda:
+                matches[index] = entry
     return matches
 
 

@@ -1,11 +1,52 @@
 # Chef Yield
 
-For the offline steps below, save [chef-yield.html](web/chef-yield.html) to your computer or Android device. Open it in a browser that runs JavaScript.
+Find out how much to buy and what a usable pound costs.
 
-- **Computer.** Save the file to Downloads. In your browser, press Ctrl+O (Windows or Linux) or Command+O (Mac) and choose `chef-yield.html`.
-- **Android phone or tablet.** Save the file from an attachment or copy it over USB. In Files, open Downloads or the folder you copied it to. Tap `chef-yield.html` and choose a browser if offered. This route is untested and depends on whether your device lets the browser open the file.
-- **iPhone or iPad.** Open it from a web link. Add it to your Home Screen from the Share menu.
+![Fresh whole avocados, all sizes, yield 67% ready to serve raw. For 10 lb usable, buy 14.93 lb. At $4.00 per lb, a usable pound costs $5.97. USDA average. Test your own product.](docs/chef-yield.svg)
 
-Search for the food and choose the exact prep. At 67% yield, 10 lb usable means **Buy 14.93 lb**, and $4.00 per purchased pound means **$5.97 per usable lb**.
+**Open the calculator: [https://chefopsai.github.io/chef-yield/](<https://chefopsai.github.io/chef-yield/>)**
 
-To keep a tested number, choose **Save my own yield** or **Add an item**. In **My yields**, tap **Export** to download `yields.csv`, tap **Copy**, or open **Show as text** and select the CSV. To move yields to another device, choose the CSV file or paste its contents, including the header. You can also use the CSV with the [Claude skill](chef-yield/README.md).
+Free. No sign-in, no app. Your own yields stay on your device.
+
+## What you get
+
+- 625 yields from the USDA Food Buying Guide.
+- Your own tests take priority for the same food and prep.
+- If a yield is missing, it says “not on file.”
+- Use it in your browser or with your AI.
+
+## Get it
+
+| Platform | Where to get it |
+| --- | --- |
+| Any phone or computer | [https://chefopsai.github.io/chef-yield/](<https://chefopsai.github.io/chef-yield/>) |
+| Claude | [chef-yield-skill.zip](packages/dist/chef-yield-skill.zip) |
+| ChatGPT work plans, Gemini, or Grok | [chef-yield-skill-flat.zip](packages/dist/chef-yield-skill-flat.zip) |
+| ChatGPT personal plans or any chat that takes attachments | [chef-yield-any-chat.md](packages/dist/chef-yield-any-chat.md) |
+
+See the [browser setup steps](web/README.md) or the [AI setup steps](packages/README.md).
+
+- **iPhone.** Open the calculator in Safari, tap **Share**, then **Add to Home Screen**.
+- **Android.** Open the calculator in your browser, open the browser menu, then tap **Add to Home screen**.
+
+To save a file from GitHub, open its link and choose **Download raw file** near the top of the file page. Look for the down-arrow button.
+
+## Try these
+
+These answers use USDA Food Buying Guide averages.
+
+- What’s the yield for fresh carrots bought without tops, then trimmed and peeled? **83%.**
+- How much fresh, untrimmed broccoli do I buy for 10 lb ready to cook? **Buy 12.35 lb.**
+- If fresh whole green onions cost $4.00 per lb, what does a usable pound cost when served raw without tops? **$10.81 per usable lb.**
+
+## Test your own yield
+
+Weigh the food as purchased. Trim it, then weigh what’s usable in the same unit. Divide the usable weight by the purchased weight and turn that into a percentage.
+
+Sample test. Start with 5 lb and finish with 4 lb usable. **4 ÷ 5 = 80%.**
+
+## Good to know
+
+These USDA averages were made for school kitchens. There are few entries for whole fish and fine-dining cuts. Chef Yield is not affiliated with or endorsed by USDA.
+
+Free under the [MIT License](LICENSE). USDA yield figures come from the USDA Food Buying Guide.

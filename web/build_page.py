@@ -33,4 +33,6 @@ def build():
 
 
 if __name__ == "__main__":
-    (WEB / "chef-yield.html").write_text(build(), encoding="utf-8")
+    page = build().encode("utf-8")
+    (WEB / "chef-yield.html").write_bytes(page)
+    (WEB.parent / "docs" / "index.html").write_bytes(page)

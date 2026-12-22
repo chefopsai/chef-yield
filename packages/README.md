@@ -2,9 +2,11 @@
 
 Menus change. Checked December 2026.
 
-## Any phone or computer, no AI
+## Any phone or computer
 
-Open [chef-yield.html](../web/chef-yield.html) in a browser. See the [device steps](../README.md) for opening a saved copy. Opening it from Files is unsupported on iPhone and iPad. Opening it locally on Android depends on the device.
+Open [https://chefopsai.github.io/chef-yield/](<https://chefopsai.github.io/chef-yield/>) in your browser.
+
+For offline use, save [chef-yield.html](../web/chef-yield.html) and follow the [device steps](../web/README.md). Opening the saved file on Android depends on the device.
 
 ## Claude
 
@@ -20,7 +22,7 @@ Make a Project, add [chef-yield-any-chat.md](dist/chef-yield-any-chat.md) to its
 
 ## Gemini
 
-On a computer, choose **Skills** → **Create** → **Upload** and select [chef-yield-skill-flat.zip](dist/chef-yield-skill-flat.zip). Upload works on the web and in the Mac app. [Open Gemini](https://gemini.google.com)
+[Open Gemini](https://gemini.google.com/app) on a computer and choose **Skills** → **Create** → **Upload**, then select [chef-yield-skill-flat.zip](dist/chef-yield-skill-flat.zip). Upload works on the web and in the Mac app.
 
 ## Grok
 
@@ -36,7 +38,7 @@ Attach [chef-yield-any-chat.md](dist/chef-yield-any-chat.md) and ask your yield 
 
 ## Keep your numbers
 
-On the web page, open **My yields** and choose **Export** to download `yields.csv`.
+On the web page, open **My yields** and choose **Export** to download `yields.csv`. Before replacing a file, copy any rows that exist only in the old file into the new one, below the header.
 
 - **Installed from a ZIP.** Unzip your download and replace `yields.csv` beside `SKILL.md`. For Claude, zip the `chef-yield` folder itself. For ChatGPT, Gemini or Grok, zip the files inside the extracted folder so `SKILL.md` appears at the top. Upload the new ZIP using your platform's steps above.
 - **Copied the skill folder.** Replace `yields.csv` beside `SKILL.md` in the folder you copied.

@@ -5,6 +5,8 @@ description: Look up kitchen yields and trim yields, find how much to buy, calcu
 
 # Chef Yield
 
+Open the calculator at [https://chefopsai.github.io/chef-yield/](<https://chefopsai.github.io/chef-yield/>).
+
 If you can run Python, use `yield_tool.py` in this folder. If you can't, follow **Without Python**. In both cases follow **Use only filed yields**.
 
 ## With Python

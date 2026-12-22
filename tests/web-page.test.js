@@ -206,6 +206,15 @@ test("the script warning is visible before startup and prefix results require a 
   assert.equal(byId("query").value, "avocad");
 });
 
+test("typing a partial tomato search shows one diced result for both spacing variants", () => {
+  const { byId } = openPage();
+  byId("query").value = "dic tomat ready-to-use ready-to-serv";
+  byId("query").dispatch("input");
+  assert.equal(byId("search-status").textContent, "1 on file");
+  byId("results").children[0].children[0].click();
+  assert.equal(byId("percent").textContent, "100%");
+});
+
 test("blocked reads and writes keep form saves usable and show the export warning", () => {
   const stored = JSON.stringify([savedRow]);
   for (const options of [{ stored, readBlocked: true }, { writeBlocked: () => true }]) {

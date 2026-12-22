@@ -43,22 +43,39 @@ class TestWebBuild(unittest.TestCase):
             self.assertEqual(json.loads(self.page.usda), list(csv.DictReader(source)))
 
     def test_built_page_has_no_external_request_dependencies(self):
-        allowed_link = "https://foodbuyingguide.fns.usda.gov/"
+        allowed_links = [
+            "https://github.com/chefopsai/chef-yield",
+            "https://foodbuyingguide.fns.usda.gov/",
+        ]
         links = []
+        icons = []
         for tag, attrs in self.page.elements:
             self.assertTrue({"src", "srcset", "action", "ping", "poster", "data", "formaction"}.isdisjoint(attrs))
-            self.assertNotIn(tag, {"link", "iframe", "object", "embed", "base"})
+            self.assertNotIn(tag, {"iframe", "object", "embed", "base"})
             self.assertNotEqual(attrs.get("http-equiv", "").lower(), "refresh")
+            if tag == "link":
+                self.assertEqual(set(attrs), {"rel", "href"})
+                self.assertEqual(attrs["rel"], "icon")
+                self.assertRegex(attrs["href"], r"^data:image/gif;base64,[A-Za-z0-9+/=]+$")
+                icons.append(attrs["href"])
+                continue
             if "href" in attrs:
                 self.assertEqual(tag, "a")
                 links.append(attrs["href"])
-        self.assertEqual(links, [allowed_link])
+        self.assertEqual(len(icons), 1)
+        self.assertEqual(links, allowed_links)
         self.assertNotRegex(self.html, r"(?i)(?:@import\b|\burl\s*\(|\bfetch\s*\(|\bXMLHttpRequest\b)")
         policies = [attrs["content"] for tag, attrs in self.page.elements if tag == "meta"
                     and attrs.get("http-equiv") == "Content-Security-Policy"]
         self.assertEqual(len(policies), 1)
         self.assertIn("default-src 'none'", policies[0].split("; "))
+        self.assertIn("img-src data:", policies[0].split("; "))
         self.assertIn("form-action 'none'", policies[0].split("; "))
+
+    def test_pages_files_match_offline_calculator(self):
+        self.assertEqual((ROOT / "docs" / ".nojekyll").read_bytes(), b"")
+        self.assertEqual((ROOT / "docs" / "index.html").read_bytes(),
+                         (ROOT / "web" / "chef-yield.html").read_bytes())
 
     def test_page_script_does_not_put_input_into_html(self):
         template = (ROOT / "web" / "template.html").read_text(encoding="utf-8")

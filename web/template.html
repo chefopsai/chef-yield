@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
   <title>Chef Yield</title>
   <style>
     :root {
@@ -172,6 +173,7 @@
   </main>
   <footer>
     <p>USDA yields file date <time datetime="{{USDA_DATE}}">{{USDA_DATE}}</time></p>
+    <a href="https://github.com/chefopsai/chef-yield">Free on GitHub</a> ·
     <a href="https://foodbuyingguide.fns.usda.gov/">Not affiliated with or endorsed by USDA</a>
   </footer>
   <script id="usda-data" type="application/json">{{USDA_ROWS}}</script>

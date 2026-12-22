@@ -2,9 +2,11 @@
 
 Chef Yield looks up how much usable food you get from what you buy and shows where the number came from. It tells you how much to buy and what a usable pound costs, and it saves yields you test in your kitchen.
 
+Open the calculator at [https://chefopsai.github.io/chef-yield/](<https://chefopsai.github.io/chef-yield/>).
+
 ## Install
 
-See **Pick your platform** (`packages/README.md` in the full Chef Yield product folder) for installation steps. If you already installed a ZIP, use the steps below to upload your changes.
+See [Pick your platform](https://github.com/chefopsai/chef-yield/tree/HEAD/packages) for installation steps. If you already installed a ZIP, use the steps below to upload your changes.
 
 ## Ask it things
 
@@ -17,7 +19,7 @@ See **Pick your platform** (`packages/README.md` in the full Chef Yield product 
 | “Find fresh green onion yields.” | Two choices. Raw without tops gives 37%, and raw with tops gives 83%. |
 | “What's the yield for fresh carrots bought without tops, then trimmed and peeled?” | 83% for that carrot prep. |
 
-These answers cite the USDA Food Buying Guide. The AI asks you to choose when more than one prep fits.
+These answers cite the [USDA Food Buying Guide](https://foodbuyingguide.fns.usda.gov/). The AI asks you to choose when more than one prep fits.
 
 ## Add your own numbers
 
@@ -28,6 +30,8 @@ These answers cite the USDA Food Buying Guide. The AI asks you to choose when mo
 ## Keep your numbers
 
 On the Chef Yield web page, open **My yields** and choose **Export** to download `yields.csv`. Keep your own copy. If your AI gives you a CSV row, paste it under the header in that file. For a same-date correction, replace the old row.
+
+Before replacing a file, copy any rows that exist only in the old file into the new one, below the header.
 
 If you installed from a ZIP, unzip the download, replace `yields.csv` beside `SKILL.md` with your copy, then follow **Repack and upload your skill** below. If you copied the skill folder into a coding tool, replace `yields.csv` beside `SKILL.md` in that copy. For the single-file edition, paste the CSV rows below the header in **My own yields**, then replace the file in your Project or attach the updated file to your chat.
 
@@ -52,4 +56,4 @@ The check previews changes. The updater keeps the old USDA file if the new table
 
 The USDA figures are averages made for school kitchens. Coverage is strong on produce, meat and poultry, and thin on whole fish and fine-dining cuts. The file leaves out cooked weights above 100% and yields given only in cups or cans.
 
-**Not affiliated with or endorsed by USDA.** [USDA Food Buying Guide](https://foodbuyingguide.fns.usda.gov)
+**Not affiliated with or endorsed by USDA.**

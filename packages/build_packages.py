@@ -8,6 +8,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 PACKAGES = Path(__file__).resolve().parent
 SKILL = PACKAGES.parent / "chef-yield"
+LICENSE = PACKAGES.parent / "LICENSE"
 ALLOWED_SUFFIXES = {".md", ".csv", ".py"}
 EXCLUDED_DIRECTORIES = {"tests", "__pycache__"}
 ANY_CHAT_LIMIT = 100_000
@@ -30,7 +31,8 @@ def write_zip(output, files, prefix):
             entry = ZipInfo(prefix + name, date_time=(1980, 1, 1, 0, 0, 0))
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
-            archive.writestr(entry, (SKILL / name).read_bytes(), compress_type=ZIP_DEFLATED)
+            source = LICENSE if name == LICENSE.name else SKILL / name
+            archive.writestr(entry, source.read_bytes(), compress_type=ZIP_DEFLATED)
 
 
 def provenance(row):
@@ -80,7 +82,7 @@ def any_chat():
 
 
 def build(output=PACKAGES / "dist"):
-    files = skill_files()
+    files = [LICENSE.name, *skill_files()]
     chat = any_chat()
     output.mkdir(parents=True, exist_ok=True)
     write_zip(output / "chef-yield-skill.zip", files, "chef-yield/")

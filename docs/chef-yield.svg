@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="420" viewBox="0 0 800 420" role="img" aria-labelledby="title">
+  <title id="title">Fresh avocado yield, purchase weight, and cost per usable pound</title>
+  <rect width="800" height="420" rx="24" fill="#16352c"/>
+  <rect x="32" y="187" width="736" height="160" rx="16" fill="#f1f5df"/>
+  <g font-family="sans-serif">
+    <text x="48" y="67" font-size="35" font-weight="bold" fill="#ffffff">Avocados, fresh.</text>
+    <text x="48" y="111" font-size="28" fill="#ffffff">All sizes, whole to ready-to-serve raw</text>
+    <text x="48" y="164" font-size="40" font-weight="bold" fill="#d2ed8a">67%</text>
+    <g font-size="31" font-weight="bold" fill="#16352c">
+      <text x="56" y="241">Need 10 lb usable → Buy 14.93 lb</text>
+      <text x="56" y="310">$4.00 per lb → $5.97 per usable lb</text>
+    </g>
+    <path d="M56 266 H744" stroke="#a4b69a"/>
+    <text x="48" y="389" font-size="24" fill="#ffffff">USDA average. Test your own product.</text>
+  </g>
+</svg>

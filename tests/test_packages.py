@@ -25,15 +25,18 @@ CHAT = "chef-yield-any-chat.md"
 
 class TestPackages(unittest.TestCase):
     def test_zip_layout_frontmatter_and_files(self):
-        expected = ["README.md", "SKILL.md", "update_usda.py", "usda_yields.csv",
+        license_path = SKILL.parent / "LICENSE"
+        self.assertIn("Copyright (c) 2026 ChefOps AI", license_path.read_text(encoding="utf-8"))
+        expected = ["LICENSE", "README.md", "SKILL.md", "update_usda.py", "usda_yields.csv",
                     "yield_tool.py", "yields.csv"]
         for name, prefix in ZIP_LAYOUTS.items():
             with self.subTest(package=name), ZipFile(DIST / name) as archive:
                 self.assertIsNone(archive.testzip())
                 self.assertEqual(archive.namelist(), [prefix + name for name in expected])
                 for filename in expected:
+                    source = license_path if filename == "LICENSE" else SKILL / filename
                     self.assertEqual(archive.read(prefix + filename),
-                                     (SKILL / filename).read_bytes())
+                                     source.read_bytes())
                 opening, frontmatter, _ = archive.read(prefix + "SKILL.md").decode().split(
                     "---\n", 2
                 )
@@ -63,7 +66,7 @@ class TestPackages(unittest.TestCase):
             skill = Path(temp) / "chef-yield"
             shutil.copytree(SKILL, skill)
             excluded = ("nested/tests/sample.csv", "__pycache__/sample.py", "sample.zip",
-                        "sample.html", "nested/sample.json")
+                        "sample.html", "nested/sample.json", "NOTICE", "nested/LICENSE")
             for name in excluded:
                 path = skill / name
                 path.parent.mkdir(parents=True, exist_ok=True)
